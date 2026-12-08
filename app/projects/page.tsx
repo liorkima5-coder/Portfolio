@@ -1,96 +1,58 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { projects } from '@/data/projects';
+import ProjectImage from '../components/ProjectImage';
+
+export const metadata: Metadata = {
+  title: 'פרויקטים נבחרים',
+  description:
+    'תיק עבודות: פלטפורמות SaaS, מערכות ניהול, מערכות תומכות החלטה ודשבורדי BI — פיתוח תוכנה, אופטימיזציה וניתוח נתונים.',
+  openGraph: { title: 'פרויקטים נבחרים | Lior Kima' },
+};
 
 export default function ProjectsPage() {
-  const projects = [
-    // הפרויקט החדש: ClinicPro - מערכת BI וניהול מרפאות
-    {
-      id: 'clinicpro',
-      title: "ClinicPro Enterprise",
-      stack: "Next.js | TiDB | BI Analytics",
-      desc: "מערכת SaaS מתקדמת לניהול מרפאות המשלבת דשבורדים של BI, מעקב מדדי BMI וניהול פיננסי בזמן אמת.",
-      img: "/Clinic.png" // הלוגו שהעלינו לתיקיית 
-    },
-    {
-      id: 'citypulse',
-      title: "CityPulseAI",
-      stack: "Next.Js | SupaBase",
-      desc: "ניתוח נתונים מוניציפליים מבוסס מודלים לחיזוי לשיפור שירותים עירוניים.",
-      img: "/citypulse-card.png"
-    },
-    {
-      id: 'smartstock',
-      title: "SmartStock",
-      stack: "Python | MySQL | Logistics",
-      desc: "מערכת ניהול מלאי מתקדמת המשלבת אוטומציית הזמנות ומעקב מלאי בזמן אמת.",
-      img: "/smartstock-card.png"
-    },
-    {
-      id: 'bi',
-      title: "דשבורדים וניתוח נתונים",
-      stack: "POWER BI | DATA ANALYSIS",
-      desc: "הפקת תובנות עסקיות ותפעוליות באמצעות ויזואליזציה מתקדמת של נתוני עתק.",
-      img: "/bi-card.png"
-    },
-    {
-      id: 'shiftwise',
-      title: "ShiftWise AI",
-      stack: "PYTHON | SupaBase",
-      desc: "אלגוריתם חכם לאופטימיזציית סידורי עבודה המאזן בין אילוצים עסקיים והעדפות עובדים.",
-      img: "/shiftwise-card.png"
-    },
-    {
-      id: 'dss-opti',
-      title: "מערכת תומכת החלטה (DSS)",
-      stack: "Python | Optimization | OR",
-      desc: "מערכת אופטימיזציה מתקדמת המבוססת על מודלים מתמטיים לשיפור יעילות תפעולית וניהול משאבים.",
-      img: "/dss-card.png"
-    }
-  ];
-
   return (
-    <main className="min-h-screen bg-[#f8fafc] py-12 md:py-20" dir="rtl">
-      <div className="max-w-[1200px] mx-auto px-6">
-        
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-[900] text-slate-900 mb-4">פרויקטים נבחרים</h2>
-          <p className="text-slate-500 text-base md:text-lg font-light max-w-2xl mx-auto italic">
+    <main className="py-10 md:py-16">
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-6">
+        <div className="mb-14 text-center">
+          <h1 className="mb-4 text-3xl font-black text-slate-900 dark:text-white md:text-4xl">פרויקטים נבחרים</h1>
+          <p className="mx-auto max-w-2xl text-base font-light text-slate-500 dark:text-slate-400 md:text-lg">
             פתרונות הנדסיים המשלבים פיתוח תוכנה, אופטימיזציה וניתוח נתונים מתקדם.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project) => (
-            <Link 
-              key={project.id} 
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+          {projects.map((project, i) => (
+            <Link
+              key={project.id}
               href={`/projects/${project.id}`}
-              className="group bg-white rounded-[2.5rem] overflow-hidden border border-slate-200/60 shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 flex flex-col"
+              className="glass group flex flex-col overflow-hidden rounded-[2rem] transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
-              {/* אזור התמונה עם אפקט זום */}
-              <div 
-                className="h-56 w-full bg-slate-100 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" 
-                style={{ backgroundImage: `url('${project.img}')` }}
-              >
-                {!project.img && (
-                  <div className="w-full h-full flex items-center justify-center bg-slate-900">
-                    <span className="text-white font-black italic">CP</span>
-                  </div>
-                )}
+              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-200/70 bg-slate-100 dark:border-white/10 dark:bg-slate-900">
+                <ProjectImage
+                  image={project.cover}
+                  fill
+                  priority={i < 3}
+                  sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"
+                  className="transition-transform duration-700 group-hover:scale-105"
+                />
               </div>
 
-              <div className="p-8 flex flex-col flex-grow text-right italic">
-                <span className="text-blue-600 font-black text-[10px] tracking-[0.2em] uppercase mb-3">
-                  {project.stack}
+              <div className="flex flex-grow flex-col p-7 text-right">
+                <span className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400" dir="auto">
+                  {project.stack.join(' | ')}
                 </span>
-                <h3 className="text-2xl font-black text-slate-900 mb-4 group-hover:text-blue-600 transition-colors tracking-tighter">
+                <h2 className="mb-3 text-xl font-black tracking-tight text-slate-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
                   {project.title}
-                </h3>
-                <p className="text-slate-500 text-sm leading-relaxed mb-8 font-medium opacity-80 line-clamp-3">
-                  {project.desc}
+                </h2>
+                <p className="mb-7 line-clamp-3 text-sm font-medium leading-relaxed text-slate-500 dark:text-slate-400">
+                  {project.summary}
                 </p>
-                
-                <div className="mt-auto flex items-center text-slate-900 font-black text-xs gap-3 group-hover:gap-5 transition-all">
-                  <span className="uppercase tracking-widest">צפייה בפרויקט</span>
-                  <span className="text-blue-600">←</span>
+                <div className="mt-auto flex items-center gap-3 text-xs font-black text-slate-900 transition-all group-hover:gap-5 dark:text-white">
+                  <span className="tracking-widest">צפייה בפרויקט</span>
+                  <span className="text-blue-600 dark:text-blue-400" aria-hidden="true">
+                    ←
+                  </span>
                 </div>
               </div>
             </Link>
