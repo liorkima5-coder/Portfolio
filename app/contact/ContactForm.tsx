@@ -7,10 +7,14 @@ type Status = 'idle' | 'sending' | 'success' | 'error';
 type Field = 'name' | 'phone' | 'email' | 'message';
 type Errors = Partial<Record<Field, string>>;
 
+function sanitizePhone(raw: string): string {
+  return raw.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim();
+}
+
 function validate(data: FormData): Errors {
   const errors: Errors = {};
   const name = String(data.get('name') ?? '').trim();
-  const phone = String(data.get('phone') ?? '').trim();
+  const phone = sanitizePhone(String(data.get('phone') ?? ''));
   const email = String(data.get('email') ?? '').trim();
   const message = String(data.get('message') ?? '').trim();
   const phoneDigits = phone.replace(/\D/g, '');
@@ -54,19 +58,26 @@ export default function ContactForm() {
 
     setStatus('sending');
     try {
-      // אותו Endpoint ואותו מבנה FormData (name, phone, email, message) כמו קודם
-      const response = await fetch(CONTACT_FORM_ENDPOINT, { method: 'POST', body: formData });
+      const payload = new URLSearchParams();
+      payload.append('name', String(formData.get('name') ?? '').trim());
+      payload.append('phone', sanitizePhone(String(formData.get('phone') ?? '')));
+      payload.append('email', String(formData.get('email') ?? '').trim());
+      payload.append('message', String(formData.get('message') ?? '').trim());
+
+      const response = await fetch(CONTACT_FORM_ENDPOINT, {
+        method: 'POST',
+        body: payload,
+      });
       if (!response.ok) throw new Error(`Server responded with ${response.status}`);
 
-      // אם הסקריפט מחזיר JSON עם result: "error" — גם זו שגיאה
       const body = await response.text();
-      let json: { result?: string } | null = null;
+      let json: { result?: string; error?: string } | null = null;
       try {
         json = JSON.parse(body);
       } catch {
         /* תשובה שאינה JSON — מספיק שה-status תקין */
       }
-      if (json?.result === 'error') throw new Error('Apps Script returned an error');
+      if (json?.result === 'error') throw new Error(json.error || 'Apps Script returned an error');
 
       setStatus('success');
       formRef.current?.reset();
